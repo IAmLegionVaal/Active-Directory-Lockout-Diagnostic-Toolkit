@@ -44,3 +44,17 @@ Use the diagnostic report to identify the lockout source first. The repair scrip
 ## Maintainer
 
 IAmLegionVaal
+
+## Per-DC lockout correlation
+
+```powershell
+.\Invoke-ADLockoutCorrelation.ps1 -Server dc01.contoso.example -SamAccountName jsmith -OutputPath C:\SecureReports -IncludeEvents
+```
+
+Per-DC bad-password counters, lockout state and optional bounded Security event 4740 search with caller computer and explicit coverage. Requires event-log read permissions and remote event connectivity; event retention and limits affect completeness. Caller computer is a lead, not attribution; counters are not replicated.
+
+Requires Windows PowerShell 5.1, RSAT ActiveDirectory and appropriate read permissions; optional checks may require additional Microsoft modules. Reports contain sensitive directory metadata; use an access-controlled local output folder and do not commit reports. The script returns exit code 2 if a collected check errors; terminating prerequisites fail separately. `Collected` means evidence was retrieved, not that a check passed. Omitted optional checks are not assessed. Existing audit and repair entry points are unchanged.
+
+Design inspiration: [ADEssentials](https://github.com/EvotecIT/ADEssentials). This implementation uses native Microsoft cmdlets; no upstream source or automatic third-party installation is included.
+
+Validation: run in an authorised Windows AD lab with a reachable DC and repeat with denied access/unreachable DC. Review partial error reporting and confirm no directory changes. Live AD validation is required before production use.
